@@ -1,185 +1,374 @@
-import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { RaccoonAvatar } from '@/components/raccoon-avatar';
-import { LEVELS } from '@/game/levels';
-import { clearProgress, EMPTY_PROGRESS, isUnlocked, loadProgress } from '@/game/storage';
-import { PermanentProgress } from '@/game/types';
-
-export default function HomeScreen() {
-  const [progress, setProgress] = useState<PermanentProgress>(EMPTY_PROGRESS);
-  const [recovery, setRecovery] = useState(false);
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        setProgress(await loadProgress());
-        setRecovery(false);
-      } catch {
-        setProgress(EMPTY_PROGRESS);
-        setRecovery(true);
-      }
-    })();
-  }, []);
-
-  async function freshGame() {
-    await clearProgress();
-    setProgress(EMPTY_PROGRESS);
-    setRecovery(false);
-  }
-
-  const diningComplete = progress.completions.dining != null;
-
+import React from "react";
+import {
+  View,
+  Text,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  ScrollView,
+} from "react-native";
+import { router } from "expo-router";
+import Svg from "react-native-svg";
+import { useProgress } from "@/game/ProgressContext";
+import { useClock } from "@/game/useClock";
+import { LEVELS } from "@/game/levels";
+import HomeArt from "@/components/game/HomeArt";
+import { RoomBackground } from "@/components/game/Rooms";
+import { Icon } from "@/components/game/Icons";
+import { C, display, sans, timeLabel } from "@/components/game/theme";
+export default function Home() {
+  const { width, height } = useWindowDimensions();
+  const compact = height < 540;
+  const portrait = width < 650 && width < height;
+  const clock = useClock();
+  const { progress, loaded, loadError, saveError, retrySave, reset } =
+    useProgress();
+  const finished = progress.completed.includes("dining");
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.kicker}>NIGHT SHIFT  •  CAMPUS</Text>
-          <Text style={styles.title}>DUMPSTER HOME</Text>
+    <View style={s.root}>
+      <View style={[s.nav, compact && { height: 47, paddingHorizontal: 22 }]}>
+        <View style={s.brand}>
+          <View style={s.brandMark}>
+            <Icon name="bag" size={18} color={C.bg} />
+          </View>
+          <Text style={s.brandName}>
+            Evicted Raccoon<Text style={s.brandDot}>.</Text>
+          </Text>
         </View>
-        <View style={styles.statusPill}>
-          <Text style={styles.statusText}>{Object.keys(progress.completions).length}/3 completed</Text>
+        <Text style={[s.navTag, compact && { display: "none" }]}>A small campus caper</Text>
+        <View style={s.night}>
+          <View style={s.dot} />
+          <Text style={s.nightText}>After hours</Text>
         </View>
       </View>
-
-      {recovery ? (
-        <View style={styles.recovery}>
-          <Text style={styles.recoveryTitle}>Saved progress could not be read</Text>
-          <Pressable style={styles.primaryButton} onPress={freshGame}>
-            <Text style={styles.primaryText}>Start Fresh Local Game</Text>
-          </Pressable>
-        </View>
-      ) : (
-        <View style={styles.content}>
-          <View style={styles.homeScene}>
-            <View style={styles.wallDecor}>
-              {progress.rewards.includes('cushions') ? <View style={[styles.furniture, styles.cushions]}><Text style={styles.rewardText}>CUSHIONS</Text></View> : null}
-              {progress.rewards.includes('bedding') ? <View style={[styles.furniture, styles.bedding]}><Text style={styles.rewardText}>BEDDING</Text></View> : null}
-              {progress.rewards.includes('food') ? <View style={[styles.furniture, styles.food]}><Text style={styles.rewardText}>FOOD</Text></View> : null}
-            </View>
-            <View style={styles.dumpsterBody}>
-              <View style={styles.dumpsterLid} />
-              <RaccoonAvatar state={diningComplete ? 'sleeping' : 'idle'} scale={1.25} />
-            </View>
-            {diningComplete ? (
-              <View style={styles.endingBadge}><Text style={styles.endingText}>CROISSANT DREAMS</Text></View>
-            ) : (
-              <Text style={styles.emptyText}>The dumpster is waiting for supplies.</Text>
-            )}
+      <View
+        style={[
+          s.content,
+          compact && { padding: 15, paddingTop: 0, gap: 22 },
+          portrait && { flexDirection: "column" },
+        ]}
+      >
+        <View style={[s.hero, portrait && { flex: 0.8 }]}>
+          <HomeArt
+            time={clock}
+            sleep={finished}
+            cushions={progress.completed.includes("dorm")}
+            bedding={progress.completed.includes("library")}
+          />
+          <View style={s.heroCaption}>
+            <Text style={[s.heroLine, compact && { fontSize: 22, lineHeight: 25 }]}>
+              {finished
+                ? "A croissant. A home. A life."
+                : "Small paws. Big plans."}
+            </Text>
+            <Text style={s.heroEyebrow}>Pittsburgh, PA</Text>
           </View>
-
-          <ScrollView style={styles.levelPanel} contentContainerStyle={styles.levelPanelContent}>
-            <Text style={styles.sectionTitle}>Choose a location</Text>
-            {LEVELS.map((level, index) => {
-              const unlocked = isUnlocked(level.id, progress);
-              const completions = progress.completions[level.id] || 0;
-              const best = progress.bestTimes[level.id];
+          <View style={s.heroSticker} accessibilityLabel={`${progress.completed.length} of 3 heists complete`}>
+            <Icon name="sparkle" size={14} color={C.ink} />
+            <Text style={s.stickerText}>
+              {progress.completed.length}/3
+            </Text>
+          </View>
+        </View>
+        <View style={s.missions}>
+          <Text
+            style={[s.eyebrow, compact && { fontSize: 12, marginBottom: 4 }]}
+          >
+            Choose your next heist
+          </Text>
+          <Text
+            numberOfLines={compact ? 1 : 2}
+            adjustsFontSizeToFit={compact}
+            minimumFontScale={0.78}
+            style={[
+              s.title,
+              compact && { fontSize: 28, lineHeight: 32, marginBottom: 6 },
+            ]}
+          >
+            {finished ? "You made it home." : "Make yourself at home."}
+          </Text>
+          <Text
+            style={[
+              s.subtitle,
+              compact && { fontSize: 13, lineHeight: 18, marginBottom: 12 },
+            ]}
+          >
+            {finished
+              ? "Take a nap. Or commit a little more mischief."
+              : compact ? "Three places. One cozy dumpster." : "Borrow cushions, gather bedding, and bring home a croissant."}
+          </Text>
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ gap: compact ? 7 : 12, paddingBottom: 4 }}
+          >
+            {LEVELS.map((level, i) => {
+              const done = progress.completed.includes(level.id);
               return (
                 <Pressable
                   key={level.id}
-                  disabled={!unlocked}
-                  style={[styles.levelCard, !unlocked && styles.levelLocked]}
-                  onPress={() => router.push({ pathname: '/task', params: { level: level.id } })}>
-                  <View style={styles.levelNumber}><Text style={styles.levelNumberText}>{unlocked ? index + 1 : '◆'}</Text></View>
-                  <View style={styles.levelInfo}>
-                    <Text style={styles.levelName}>{level.name}</Text>
-                    <Text style={styles.levelSubtitle}>{unlocked ? level.subtitle : 'Locked — complete the previous location'}</Text>
-                    {unlocked && completions > 0 ? (
-                      <Text style={styles.recordText}>Completed {completions}×  •  Best +{best || 0}s</Text>
-                    ) : null}
+                  testID={`level-${level.id}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Play ${level.name}`}
+                  disabled={!loaded || loadError}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/game",
+                      params: { level: level.id },
+                    })
+                  }
+                  style={({ pressed }) => [
+                    s.card,
+                    {borderWidth:1,borderColor:"#c0ac86"},
+                    compact && { height: 70, padding: 7 },
+                    pressed && {
+                      backgroundColor: "#f4ead6",
+                      transform: [{ scale: 0.985 }],
+                    },
+                  ]}
+                >
+                  <View style={[s.thumb, compact && { width: 83 }]}>
+                    <Svg
+                      width="100%"
+                      height="100%"
+                      viewBox="0 0 1000 600"
+                      preserveAspectRatio="xMidYMid slice"
+                    >
+                      <RoomBackground level={level.id} area="floor1" />
+                    </Svg>
                   </View>
-                  <Text style={[styles.levelArrow, !unlocked && styles.lockedText]}>{unlocked ? '›' : 'LOCKED'}</Text>
+                  <View style={{ flex: 1, gap: compact ? 1 : 4 }}>
+                    <View style={s.cardTop}>
+                      <Text style={[s.levelNum, { color: level.color }]}>
+                        0{i + 1}
+                      </Text>
+                      <Text
+                        style={[s.levelBuilding, compact && { fontSize: 11 }]}
+                      >
+                        {["Dorm lounge", "Library", "Dining hall"][i]}
+                      </Text>
+                    </View>
+                    <Text style={[s.levelName, compact && { fontSize: 19, lineHeight: 23 }]}>
+                      {level.name}
+                    </Text>
+                    <Text style={[s.caption, compact && { fontSize: 11, lineHeight: 14 }]}>
+                      {done
+                        ? `Best: ${timeLabel(progress.best[level.id] ?? 0)} left`
+                        : level.caption}
+                    </Text>
+                  </View>
+                  <View
+                    style={[
+                      s.cardAction,
+                      {
+                        backgroundColor: done
+                          ? "#d1ddc8"
+                          : "#e5d2a7",
+                      },
+                      compact && { width: 28, height: 28 },
+                    ]}
+                  >
+                    <Icon
+                      name={done ? "check" : "arrow"}
+                      color={C.ink}
+                      size={compact ? 16 : 20}
+                    />
+                  </View>
                 </Pressable>
               );
             })}
           </ScrollView>
+          <View style={[s.footer, compact && { display: "none" }]}>
+            <Icon name="eye" size={14} color={C.muted} />
+            <Text style={s.footerText}>
+              No witnesses. Just very good intentions.
+            </Text>
+          </View>
+        </View>
+      </View>
+      {(loadError || saveError) && (
+        <View style={s.error}>
+          <Text style={{ color: C.cream, fontFamily: sans, flex: 1 }}>
+            {loadError
+              ? "We could not read your saved progress."
+              : "Progress could not be saved."}
+          </Text>
+          <Pressable onPress={loadError ? reset : retrySave}>
+            <Text style={{ color: C.gold, fontWeight: "700" }}>
+              {loadError ? "START FRESH" : "RETRY SAVE"}
+            </Text>
+          </Pressable>
         </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#101d24' },
-  header: {
-    height: 62,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    borderBottomWidth: 1,
-    borderBottomColor: '#294046',
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: C.bg },
+  nav: {
+    height: 83,
+    paddingHorizontal: 38,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 14,
   },
-  kicker: { color: '#91aaa2', fontSize: 9, fontWeight: '800', letterSpacing: 1.5 },
-  title: { color: '#f6f1df', fontSize: 20, fontWeight: '900', marginTop: 2 },
-  statusPill: { backgroundColor: '#263e3e', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 },
-  statusText: { color: '#bcd0c6', fontWeight: '800', fontSize: 11 },
-  content: { flex: 1, flexDirection: 'row', padding: 10, gap: 10 },
-  homeScene: {
-    flex: 1.15,
-    minWidth: 300,
-    borderRadius: 16,
-    backgroundColor: '#1c3031',
-    borderWidth: 1,
-    borderColor: '#36504b',
-    alignItems: 'center',
-    justifyContent: 'center',
+  brand: { flexDirection: "row", alignItems: "center", gap: 10 },
+  brandMark: {
+    width: 29,
+    height: 31,
+    borderRadius: 3,
+    backgroundColor: C.rose,
+    alignItems: "center",
+    justifyContent: "center",
+    transform: [{ rotate: "-8deg" }],
   },
-  wallDecor: { position: 'absolute', left: 12, right: 12, top: 12, height: 50, flexDirection: 'row', justifyContent: 'space-around' },
-  furniture: { width: 82, height: 38, borderRadius: 8, backgroundColor: '#7a826d', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#9da58b' },
-  cushions: { backgroundColor: '#7d8f82' },
-  bedding: { backgroundColor: '#6b6f78' },
-  food: { backgroundColor: '#9d8051' },
-  rewardText: { color: '#eef2e8', fontSize: 8, fontWeight: '900' },
-  dumpsterBody: {
-    width: 210,
-    height: 135,
-    borderRadius: 14,
-    backgroundColor: '#526a5a',
-    borderWidth: 4,
-    borderColor: '#2e4637',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
+  brandName: {
+    fontFamily: display,
+    fontWeight: "400",
+    fontSize: 22,
+    letterSpacing: -0.5,
+    color: C.cream,
   },
-  dumpsterLid: {
-    position: 'absolute',
-    top: -18,
-    left: -8,
-    right: -8,
-    height: 26,
-    borderRadius: 12,
-    backgroundColor: '#66816d',
+  brandDot: { color: C.rose },
+  navTag: {
+    fontFamily: sans,
+    fontSize: 13,
+    letterSpacing: 0,
+    color: "#999d8f",
   },
-  emptyText: { position: 'absolute', bottom: 8, color: '#9fb1aa', fontSize: 11 },
-  endingBadge: { position: 'absolute', bottom: 8, backgroundColor: '#d2b45e', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 6 },
-  endingText: { color: '#26332f', fontWeight: '900', fontSize: 10 },
-  levelPanel: { flex: 0.85, minWidth: 260, borderRadius: 16, backgroundColor: '#17272c' },
-  levelPanelContent: { padding: 10 },
-  sectionTitle: { color: '#e9ebdf', fontSize: 13, fontWeight: '900', marginBottom: 8 },
-  levelCard: {
-    minHeight: 82,
-    borderRadius: 12,
-    backgroundColor: '#29403f',
-    borderWidth: 1,
-    borderColor: '#49615b',
-    marginBottom: 8,
+  night: { flexDirection: "row", alignItems: "center", gap: 7 },
+  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: C.gold },
+  nightText: {
+    fontSize: 12,
+    color: C.paper,
+    letterSpacing: 0,
+    fontFamily: sans,
+  },
+  content: {
+    flex: 1,
+    padding: 30,
+    paddingTop: 8,
+    paddingBottom: 25,
+    flexDirection: "row",
+    gap: 38,
+  },
+  hero: {
+    flex: 1,
+    backgroundColor: "#eae3d8",
+    borderRadius: 6,
+    overflow: "hidden",
+    position: "relative",
+  },
+  heroCaption: { position: "absolute", left: 22, top: 20, right: 94 },
+  heroEyebrow: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontFamily: sans,
+    fontWeight: "500",
+    color: "#697565",
+    marginTop: 5,
+  },
+  heroLine: {
+    fontFamily: display,
+    color: C.ink,
+    fontSize: 27,
+    lineHeight: 30,
+    letterSpacing: -0.5,
+    fontWeight: "400",
+  },
+  heroSticker: {
+    position: "absolute",
+    top: 20,
+    right: 18,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingVertical: 7,
     paddingHorizontal: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
+    borderRadius: 4,
+    backgroundColor: "#f2ead7",
   },
-  levelLocked: { opacity: 0.48, backgroundColor: '#202f32' },
-  levelNumber: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#d1b35f', alignItems: 'center', justifyContent: 'center', marginRight: 9 },
-  levelNumberText: { color: '#26332f', fontWeight: '900' },
-  levelInfo: { flex: 1 },
-  levelName: { color: '#f6f1df', fontSize: 14, fontWeight: '900' },
-  levelSubtitle: { color: '#b3c2bc', fontSize: 10, marginTop: 3 },
-  recordText: { color: '#dbc989', fontSize: 9, marginTop: 4, fontWeight: '800' },
-  levelArrow: { color: '#f1e5b7', fontSize: 24, fontWeight: '900' },
-  lockedText: { fontSize: 8 },
-  recovery: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 14 },
-  recoveryTitle: { color: '#f4e5dc', fontSize: 16, fontWeight: '900' },
-  primaryButton: { height: 48, borderRadius: 12, backgroundColor: '#d2b45e', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
-  primaryText: { color: '#26332f', fontWeight: '900' },
+  stickerText: {
+    fontFamily: sans,
+    fontSize: 13,
+    color: C.ink,
+    letterSpacing: 0,
+    fontWeight: "700",
+  },
+  missions: { flex: 1, justifyContent: "center", paddingVertical: 4 },
+  eyebrow: {
+    fontFamily: sans,
+    color: C.gold,
+    letterSpacing: 0,
+    fontSize: 13,
+    fontWeight: "600",
+    marginBottom: 8,
+  },
+  title: {
+    fontFamily: display,
+    color: C.cream,
+    fontSize: 42,
+    lineHeight: 46,
+    letterSpacing: -1,
+    fontWeight: "400",
+    marginBottom: 12,
+  },
+  subtitle: {
+    fontFamily: sans,
+    color: "#c6ccbd",
+    fontSize: 15,
+    lineHeight: 21,
+    marginBottom: 18,
+  },
+  card: {
+    height: 114,
+    padding: 11,
+    backgroundColor: C.cream,
+    borderRadius: 4,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 13,
+  },
+  thumb: {
+    width: 118,
+    height: "100%",
+    borderRadius: 3,
+    overflow: "hidden",
+    backgroundColor: "#c3bead",
+  },
+  cardTop: { flexDirection: "row", alignItems: "center", gap: 8 },
+  levelNum: { fontSize: 13, fontWeight: "700", fontFamily: sans },
+  levelBuilding: {
+    fontSize: 12,
+    lineHeight: 14,
+    letterSpacing: 0,
+    color: "#7f8274",
+    fontFamily: sans,
+    fontWeight: "700",
+  },
+  levelName: {
+    fontFamily: display,
+    color: C.ink,
+    fontSize: 24,
+    lineHeight: 28,
+    letterSpacing: -0.4,
+    fontWeight: "400",
+  },
+  caption: { fontFamily: sans, color: "#66715f", fontSize: 12, lineHeight: 16 },
+  cardAction: {
+    height: 36,
+    width: 36,
+    borderRadius: 4,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  footer: { flexDirection: "row", gap: 7, alignItems: "center", marginTop: 16 },
+  footerText: { fontSize: 12, fontFamily: sans, color: C.muted },
+  error: {
+    padding: 14,
+    backgroundColor: "#754d4b",
+    flexDirection: "row",
+    gap: 20,
+    alignItems: "center",
+  },
 });

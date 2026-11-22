@@ -41,3 +41,7 @@ example
 # generated native folders
 /ios
 /android
+
+# Local export verification
+/ios-bundle-check/
+/web-bundle-check/

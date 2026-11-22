@@ -1,0 +1,234 @@
+{
+  "size": 512,
+  "baseline": 480,
+  "frames": [
+    {
+      "name": "idle",
+      "sourceBounds": [
+        27,
+        28,
+        348,
+        314
+      ],
+      "outputBounds": [
+        68,
+        159,
+        428,
+        479
+      ],
+      "feet": [
+        256,
+        480
+      ]
+    },
+    {
+      "name": "walk-a",
+      "sourceBounds": [
+        374,
+        40,
+        722,
+        309
+      ],
+      "outputBounds": [
+        55,
+        178,
+        445,
+        479
+      ],
+      "feet": [
+        256,
+        480
+      ]
+    },
+    {
+      "name": "walk-b",
+      "sourceBounds": [
+        740,
+        39,
+        1089,
+        307
+      ],
+      "outputBounds": [
+        55,
+        179,
+        446,
+        479
+      ],
+      "feet": [
+        256,
+        480
+      ]
+    },
+    {
+      "name": "work-a",
+      "sourceBounds": [
+        1126,
+        90,
+        1437,
+        320
+      ],
+      "outputBounds": [
+        27,
+        221,
+        375,
+        479
+      ],
+      "feet": [
+        256,
+        480
+      ]
+    },
+    {
+      "name": "work-b",
+      "sourceBounds": [
+        22,
+        401,
+        345,
+        659
+      ],
+      "outputBounds": [
+        56,
+        190,
+        418,
+        479
+      ],
+      "feet": [
+        256,
+        480
+      ]
+    },
+    {
+      "name": "hidden",
+      "sourceBounds": [
+        363,
+        455,
+        699,
+        659
+      ],
+      "outputBounds": [
+        64,
+        250,
+        440,
+        479
+      ],
+      "feet": [
+        256,
+        480
+      ]
+    },
+    {
+      "name": "innocent",
+      "sourceBounds": [
+        182,
+        146,
+        1031,
+        1079
+      ],
+      "outputBounds": [
+        103,
+        146,
+        406,
+        479
+      ],
+      "feet": [
+        256,
+        480
+      ]
+    },
+    {
+      "name": "panic",
+      "sourceBounds": [
+        1093,
+        399,
+        1436,
+        655
+      ],
+      "outputBounds": [
+        24,
+        192,
+        408,
+        479
+      ],
+      "feet": [
+        256,
+        480
+      ]
+    },
+    {
+      "name": "dash",
+      "sourceBounds": [
+        14,
+        748,
+        381,
+        986
+      ],
+      "outputBounds": [
+        76,
+        212,
+        487,
+        479
+      ],
+      "feet": [
+        256,
+        480
+      ]
+    },
+    {
+      "name": "caught",
+      "sourceBounds": [
+        404,
+        728,
+        719,
+        1037
+      ],
+      "outputBounds": [
+        74,
+        133,
+        427,
+        479
+      ],
+      "feet": [
+        256,
+        480
+      ]
+    },
+    {
+      "name": "success",
+      "sourceBounds": [
+        741,
+        724,
+        1030,
+        1040
+      ],
+      "outputBounds": [
+        94,
+        125,
+        418,
+        479
+      ],
+      "feet": [
+        256,
+        480
+      ]
+    },
+    {
+      "name": "sleep",
+      "sourceBounds": [
+        1101,
+        742,
+        1432,
+        1044
+      ],
+      "outputBounds": [
+        54,
+        141,
+        425,
+        479
+      ],
+      "feet": [
+        256,
+        480
+      ]
+    }
+  ]
+}
