@@ -289,12 +289,12 @@ export function useGame(level: LevelId, onComplete: (run: Run) => void) {
       update(hideOrDodge);
     },
     walkTo: (p: Point) => {
-      if (transition.current || ref.current.status !== "playing") return;
+      if (transition.current || ref.current.status !== "playing" || Math.hypot(input.current.x,input.current.y)>.05) return;
       input.current = { ...EMPTY_INPUT };
       target.current = p;
     },
     goTo: (p: Portal) => {
-      if (transition.current || ref.current.status !== "playing") return;
+      if (transition.current || ref.current.status !== "playing" || Math.hypot(input.current.x,input.current.y)>.05) return;
       input.current = { ...EMPTY_INPUT };
       target.current = { x:p.direction===1?950:50, y:ref.current.player.y };
     },

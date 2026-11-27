@@ -96,3 +96,8 @@ Implemented four spaces for West Wing, four for Sorrells, seven for Schatz (entr
 ## v8 preview and documentation
 
 The latest exact user requests are reproduced in prompt_log.md, entries 36–37. Start/Retry now begin a five-second safe indoor preview with a frozen round timer, blocked controls/detection and continuous NPC demonstration routes. The package includes completed README.md and REVIEW.md, an actual-key-prompts prompt_log.md and a push helper. The original SPEC.md is preserved. Review/README provenance and unperformed native/GitHub checks are explicitly identified rather than fabricated.
+
+
+## v9 touch-control patch
+
+The exact bug report appears in prompt_log.md entry 38. The control patch replaces combined-finger pan tracking with an owned touch, uses stable page coordinates, stops on that touch's release/cancellation, keeps decorative knob views out of hit testing and prevents held movement from competing with tap targets. Gameplay swipe-back is disabled and phone safe-area padding keeps the control away from edge/home gestures. Eight regressions extend the suite to 79. The installer includes a phone-launch flag; no new art or game scope was added.

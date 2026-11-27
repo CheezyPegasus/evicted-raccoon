@@ -11,14 +11,10 @@ done
 if [ ! -d .git ]; then git init -b main; fi
 git add .
 if ! git diff --cached --quiet; then
-  git commit -m "Finish Evicted Raccoon preview starts and project documentation"
+  git commit -m "Finish Evicted Raccoon controls, captions and project documentation"
 fi
 if ! git remote get-url origin >/dev/null 2>&1; then
-  read -r -p 'Paste the empty GitHub repository URL: ' raccoon_remote
-  if [ -z "$raccoon_remote" ]; then
-    printf '%s\n' 'No repository URL supplied. The local commit was kept.' >&2
-    exit 1
-  fi
+  raccoon_remote="https://github.com/CheezyPegasus/evicted-raccoon.git"
   git remote add origin "$raccoon_remote"
 fi
 raccoon_branch="$(git symbolic-ref --short HEAD)"

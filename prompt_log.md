@@ -257,3 +257,18 @@ The builder inspected publisher footage for Code Brown framing; it did not claim
 ## Review provenance
 
 The final request explicitly asks this build conversation to create REVIEW.md and README. REVIEW.md is therefore labeled as a contextual build/debugging review. No separate fresh-agent review prompt or output is supplied or invented. Likewise, this log does not manufacture React Native explanation questions that were never asked. REBUILD_PROMPT_LOG.md contains the earlier annotated implementation history.
+
+
+## 38. Lower-left swipe and joystick conflict (verbatim)
+
+```text
+some feedback: not sure how to repackage it, but the swiping and the lower left controls are really at war with each other, so please fix that
+```
+
+Response: scoped the patch to touch ownership, route gestures, safe-area placement and update installation. No character, terrain, crowd or round-rule redesign was added.
+
+## 39. Caption placement and GitHub publication
+
+> now push it up, and just side note: move the caption to top instead of bottom so it doesn't block what items are on the floor
+
+Charlie supplied the target repository: https://github.com/CheezyPegasus/evicted-raccoon . The caption and preview move above the playfield; the push helper uses this target when no origin exists.

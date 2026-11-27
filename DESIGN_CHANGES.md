@@ -74,3 +74,14 @@ This section supersedes v5/v6 population-per-room, floor-navigation and animatio
 Start and Retry immediately place the player in the first interior room. Each attempt has a five-second preview; this is not repeated at normal room crossings. The round timer remains at 5/8/7 minutes, energy stays full, work/pickups/input are blocked, and NPCs cannot detect the raccoon or consume a token. NPC routes can be observed; a separate preview elapsed value is retained after activation so the crowd does not snap back. At zero, input latches are cleared and gameplay activates in place. Pause, pouch, abandonment and app backgrounding freeze the preview too. All v7 room counts, crowd limits, automatic crossings and approved sprites remain in place.
 
 README, REVIEW and prompt_log.md were completed from this conversation at Charlie's request. REVIEW identifies its build-conversation provenance; it is not presented as a fresh-agent course review. The original SPEC.md is retained, and this section records the later accepted behavior. The installer now updates the three completed documents and backs up their predecessors while preserving Git history and an existing original specification.
+
+
+## v9 control gesture repair
+
+The joystick is now a 96/112-point hit area with a non-interactive visual knob, a small neutral dead zone and stable page-coordinate tracking for one identified finger. Native touch events replace PanResponder's combined multi-touch stream. A second action finger cannot move the joystick, and the movement finger's release stops it while another finger remains pressed. Cancellation, pause, preview and unmount clear ownership. The web uses pointer capture on the owned pointer, with touch-action disabled only on the pad. Held joystick/keyboard movement takes priority over competing tap-to-walk targets.
+
+The gameplay route disables iOS swipe-back dismissal. Device safe-area side/top padding and bottom control clearance keep the pad away from cutouts, screen edges and the home indicator. The larger hit area remains separate from action buttons. The app's Home/abandonment flow is retained. No new native dependency or game-content change is introduced. `install-raccoon.sh --phone` installs the update and starts the existing Expo Go tunnel workflow.
+
+## v10 top caption
+
+Charlie reported that the bottom caption obscured floor items. Instruction/event text and the preview countdown now share a reserved row above the playfield. The row has a constant height before and after the countdown, avoiding a camera resize at activation. The existing room, cast and control behavior is retained.

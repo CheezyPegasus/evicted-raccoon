@@ -25,7 +25,7 @@ The original SPEC.md is preserved. DESIGN_CHANGES.md records later decisions, in
 
 ## Code quality and limitations
 
-15. **[PASS] Specific regressions replace superficial visual claims.** Camera tests cover subpixel/invalid layout values and invariant idle framing. Motion tests sample full cycles, cap speed, prevent stacked refill departures, freeze stationary poses and stop blocked walking. Preview tests cover safety, exact activation, timer preservation, retry and NPC continuity. At this revision 71 tests pass; typecheck/lint and iOS/web exports are recorded in TEST_RESULTS.md.
+15. **[PASS] Specific regressions replace superficial visual claims.** Camera tests cover subpixel/invalid layout values and invariant idle framing. Motion tests sample full cycles, cap speed, prevent stacked refill departures, freeze stationary poses and stop blocked walking. Preview tests cover safety, exact activation, timer preservation, retry and NPC continuity. At the v8 review, 71 tests passed; typecheck/lint and iOS/web exports are recorded in TEST_RESULTS.md.
 16. **[WARN] Rendering and detection are simplified.** Room furniture uses code-drawn geometry, collision rectangles and sampled line-of-sight tests; there is no full mesh/pathfinding or physically exact campus layout. Diners use authored aisle paths. This is within the small mobile-game scope, but future furniture edits must update collision/path data together.
 17. **[WARN] Gameplay route is large and UI tests are limited.** `src/app/game.tsx` combines HUD, controls, preview and modal/results UI. Pure rule coverage is strong; touch responder behavior, compact landscape safe areas and native font metrics lack an automated device test. The next screen recording is useful evidence for these specific limitations, not a replacement for rule tests.
 18. **[WARN] Submission provenance is separate from file presence.** The package includes code, original SPEC.md, this REVIEW.md, README.md and actual key prompts in prompt_log.md. It does not fabricate pre-build/raw-build/review commits, a fresh-agent review, a student-only README reflection, a GitHub publication, or a finished demo video. The installer preserves existing Git history and original SPEC; the push helper uploads only when Charlie runs it on the Mac.
@@ -35,3 +35,14 @@ The original SPEC.md is preserved. DESIGN_CHANGES.md records later decisions, in
 - Safe token consumption, clipped raccoon art, idle camera shake, clock-driven stepping, overcrowding, slow/manual room changes and repetitive entry walks were addressed in successive revisions.
 - The latest patch adds an explicit preview state instead of disguising grace time as extra innocence tokens. Preview keeps the gameplay clock full, blocks interactions, advances only the NPC demonstration clock and activates play in place.
 - No further code fixes are silently claimed by this review. Runtime warnings remain identified as unverified checks rather than being marked passed because a bundle compiles.
+
+
+## v9 follow-up: touch conflict
+
+19. **[PASS at controller/build level; WARN for native confirmation]** The reported lower-left swipe/control conflict is addressed by separate touch ownership, stable page coordinates, immediate owner release, gesture cancellation resets and device-safe-area control placement. Gameplay swipe-back is disabled (`src/components/game/Controls.tsx`, `src/game/touchControls.ts`, `src/app/_layout.tsx`, `src/app/game.tsx`). The eight new controller regressions bring the suite to 79 passing tests. Native simultaneous-touch delivery, screen-edge behavior and the physical layout still require the iPhone check; they are not certified by an export.
+
+20. **[PASS]** The update preserves the safe indoor preview, 4/4/7 room layout, crowd limits, shared token rules, source/spec/review/readme/prompt deliverables and installed Git history. The installer adds a `--phone` launch option, so the user can apply the archive and start the phone tunnel without manually rebuilding a package.
+
+## v10 follow-up: floor visibility
+
+21. **[PASS at source/build level]** The instruction/event caption and five-second preview now use a fixed-height row above the scene. Floor pickups remain outside this row, the danger warning stays separate, and preview activation does not change the reserved height. Native iPhone confirmation remains pending.

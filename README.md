@@ -12,7 +12,7 @@ Charlie wanted Code Brown's urgency—move to a location, perform keyboard/touch
 
 **Dumpster Home** shows the raccoon, permanent furnishings, completion records and the three selectable locations. Completing dining unlocks the sleeping croissant hug. All locations are available immediately for testing.
 
-**Task Scene** contains the level briefing, a safe five-second preview, connected rooms, movement pad, Grab, Hide/Dodge, Who, me?, energy, timer and item checklist. Start and Retry place the raccoon inside the first room. During preview, NPC routes are visible, detection and gameplay input are disabled, and the round clock stays full. At zero the controls and normal detection activate in place. Walking across a left/right threshold changes rooms automatically in 0.2 seconds.
+**Task Scene** keeps the caption and preview countdown in a reserved row above the playfield, leaving floor items unobstructed. It contains the level briefing, a safe five-second preview, connected rooms, movement pad, Grab, Hide/Dodge, Who, me?, energy, timer and item checklist. Start and Retry place the raccoon inside the first room. During preview, NPC routes are visible, detection and gameplay input are disabled, and the round clock stays full. At zero the controls and normal detection activate in place. Walking across a left/right threshold changes rooms automatically in 0.2 seconds.
 
 **Pouch, pause and result overlays** let the player inspect supplies, eat collected food for energy, pause or abandon a run, retry after eviction, and continue after success. The pouch/pause/background stop simulation time. Rewards and personal bests persist across restarts; unfinished attempts are temporary.
 
@@ -36,7 +36,7 @@ npx expo login
 npx expo start --go
 ```
 
-On an **iPhone 16 Pro Max**, install/update [Expo Go](https://apps.apple.com/us/app/expo-go/id982107779), sign in with the same Expo account as the Mac, put both devices on the same Wi-Fi, and scan the terminal QR code with the iPhone Camera. Allow local-network access if asked. Keep the terminal running. If the campus network blocks the connection, stop Expo and use `npx expo start --go --tunnel`; install the requested ngrok helper if prompted. Expo's account requirement is for its development tool, not an in-game login. No paid Apple Developer subscription is needed for the App Store Expo Go route.
+On an **iPhone 16 Pro Max**, install/update [Expo Go](https://apps.apple.com/us/app/expo-go/id982107779), sign in with the same Expo account as the Mac, put both devices on the same Wi-Fi, and scan the terminal QR code with the iPhone Camera. Allow local-network access if asked. Keep the terminal running. To install this update and launch the phone server in one step, use `bash ~/Desktop/evicted-raccoon-v10/install-raccoon.sh --phone` after extracting it. If the campus network blocks the connection, stop Expo and use `npx expo start --go --tunnel`; install the requested ngrok helper if prompted. Expo's account requirement is for its development tool, not an in-game login. No paid Apple Developer subscription is needed for the App Store Expo Go route.
 
 For the installed iOS Simulator: `npx expo start --clear --ios`. For web: `npm run web`. For Android: `npx expo start --android`.
 
@@ -44,7 +44,7 @@ For the installed iOS Simulator: `npx expo start --clear --ios`. For web: `npm r
 
 ## Controls
 
-Touch supports every action. Use the joystick or tap a highlighted item to approach it; hold Grab while stationary to collect. Walk across room edges to travel. Hide/Dodge hides at cover or spends energy on a dash. Who, me? spends one of two shared tokens only when an NPC sees the raccoon or suspicion is active; it clears suspicion and gives three seconds to escape. A third exposed bluff evicts immediately. Safe presses do not spend tokens.
+Touch supports every action. The movement pad sits inside the phone safe area, with clearance from the left edge and home indicator. It tracks the finger that started on it; pressing Grab with the other thumb does not redirect the pad, and lifting the movement thumb stops it immediately. Swipe-back navigation is disabled during gameplay; use the Home button to leave. Use the joystick or tap a highlighted item to approach it; hold Grab while stationary to collect. Walk across room edges to travel. Hide/Dodge hides at cover or spends energy on a dash. Who, me? spends one of two shared tokens only when an NPC sees the raccoon or suspicion is active; it clears suspicion and gives three seconds to escape. A third exposed bluff evicts immediately. Safe presses do not spend tokens.
 
 Web keyboard controls: WASD/arrows, Space to collect, R to hide/dodge, E for Who, me?, I for pouch, Escape to pause. Native phone play uses touch; iPhone Mirroring keyboard input is not implemented as game input.
 
@@ -64,20 +64,20 @@ npx expo export --platform ios --output-dir ios-bundle-check
 npx expo export --platform web --output-dir web-bundle-check
 ```
 
-Version 8 has **71 passing tests** covering gameplay, tokens, camera stability, automatic traversal, collision reachability, crowd density/motion, sprites and the safe preview. TEST_RESULTS.md separates these checks from unverified native behavior. REVIEW.md maps the original fourteen acceptance criteria to the current implementation and records intentional changes.
+Version 10 has **79 passing tests** covering gameplay, tokens, camera stability, automatic traversal, collision reachability, crowd density/motion, sprites and the safe preview. TEST_RESULTS.md separates these checks from unverified native behavior. REVIEW.md maps the original fourteen acceptance criteria to the current implementation and records intentional changes.
 
 The original spec's locked progression, two-floor layout, held unlimited innocence, timer starting immediately on Start and idle bobbing were intentionally replaced after Charlie's explicit feedback. Those differences are documented, not hidden. A fresh-agent review, native force-close persistence demonstration, phone safe-area/readability check and final screen recording are not claimed by this archive. Existing Git history is preserved by the installer; historical commits are not reconstructed.
 
 ## Install this update and push
 
-Extract the v8 archive to Desktop, stop the old Expo server, then:
+Extract the v10 archive to Desktop, stop the old Expo server, then:
 
 ```sh
-bash ~/Desktop/evicted-raccoon-v8/install-raccoon.sh
+bash ~/Desktop/evicted-raccoon-v10/install-raccoon.sh
 bash ~/Documents/evicted-raccoon/push-github.sh
 ```
 
-The installer backs up replaced source/documents, keeps Git history and an existing original SPEC.md, and updates README.md, REVIEW.md and prompt_log.md. The push helper checks the required files, commits changes and pushes the current branch to origin. If no origin is configured it asks for the empty GitHub repository URL. It does not create a GitHub repository or force-push. Git authentication must already work on the Mac. Verify the five required deliverables on GitHub after the command succeeds.
+The installer backs up replaced source/documents, keeps Git history and an existing original SPEC.md, and updates README.md, REVIEW.md and prompt_log.md. The push helper checks the required files, commits changes and pushes the current branch to origin. If no origin is configured it uses `https://github.com/CheezyPegasus/evicted-raccoon.git`. It does not create a GitHub repository or force-push. Git authentication must already work on the Mac. Verify the five required deliverables on GitHub after the command succeeds.
 
 ## Project files and credits
 

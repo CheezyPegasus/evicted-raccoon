@@ -45,7 +45,7 @@
     "web": "expo start --web",
     "lint": "eslint src --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/engine.test.ts tests/raccoonFrames.test.ts tests/camera.test.ts tests/scenes.test.ts tests/navigation.test.ts tests/motion.test.ts tests/preview.test.ts"
+    "test": "node --experimental-strip-types --test tests/engine.test.ts tests/raccoonFrames.test.ts tests/camera.test.ts tests/scenes.test.ts tests/navigation.test.ts tests/motion.test.ts tests/preview.test.ts tests/touchControls.test.ts"
   },
   "private": true,
   "engines": {

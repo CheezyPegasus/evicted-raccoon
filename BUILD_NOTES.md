@@ -17,10 +17,10 @@ Use the same simulator already installed on the Mac. Expo Go receives the JavaSc
 
 ## Sprite update and reload
 
-The v8 build adds safe five-second indoor round previews and completed project documentation, retaining automatic edge crossings, 0.2-second room transitions, more connected rooms, movement-driven sprite steps and a lower per-room population. It keeps the stable camera, approved cast, cutaway architecture and bundled ornate fonts. All levels remain open for testing. The installer replaces the app source and local assets together. To install and launch immediately from the extracted Desktop folder:
+The v10 build moves captions into a reserved top row and retains repaired touch ownership/control placement, the safe five-second indoor previews, completed documentation, automatic edge crossings, 0.2-second room transitions, more connected rooms, movement-driven sprite steps and a lower per-room population. It keeps the stable camera, approved cast, cutaway architecture and bundled ornate fonts. All levels remain open for testing. The installer replaces the app source and local assets together. To install and launch immediately from the extracted Desktop folder:
 
 ```sh
-bash ~/Desktop/evicted-raccoon-v8/install-raccoon.sh --run
+bash ~/Desktop/evicted-raccoon-v10/install-raccoon.sh --run
 ```
 
 If already installed, stop the running Expo process with Control+C, then run `npx expo start --clear --ios` from `~/Documents/evicted-raccoon`. See SPRITES.md for the state-to-asset mapping.
@@ -62,4 +62,13 @@ NPC routes round aisle corners, cap movement speed, ease into starts/stops and p
 
 ## Phone and GitHub
 
-README.md contains the iPhone 16 Pro Max / Expo Go instructions and the ready-to-run fresh-terminal commands. Run `bash ~/Documents/evicted-raccoon/push-github.sh` after installing to commit and push the current branch. It reuses origin or asks for the blank GitHub repository URL when absent. The builder has not pushed to or inspected Charlie's GitHub account.
+README.md contains the iPhone 16 Pro Max / Expo Go instructions and the ready-to-run fresh-terminal commands. Run `bash ~/Documents/evicted-raccoon/push-github.sh` after installing to commit and push the current branch. It reuses origin or defaults to `https://github.com/CheezyPegasus/evicted-raccoon.git` when absent. A successful Git push is required before treating the update as published.
+
+
+## v9 control update
+
+Use `bash ~/Desktop/evicted-raccoon-v10/install-raccoon.sh --phone` after stopping the old server and extracting the archive. This copies the updated source/documents, runs npm install and launches Expo Go with a cleared cache and tunnel. Scan the new QR code on the already-signed-in phone. `--run` still launches the Simulator. No manual ZIP packaging or native Xcode rebuild is needed for these JavaScript/control changes. The phone control check is described in TEST_RESULTS.md.
+
+## v10 caption placement
+
+The gameplay caption and safe-preview countdown occupy the same fixed-height row above the playfield. Neither covers floor pickups, and the row keeps the scene height stable when preview ends. Status, checklist and danger overlays retain their separate positions.

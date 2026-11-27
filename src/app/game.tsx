@@ -8,6 +8,8 @@ import {
   ScrollView,
   BackHandler,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { controlLayout } from "@/game/touchControls";
 import { router, useLocalSearchParams } from "expo-router";
 import Svg, { G, Path } from "react-native-svg";
 import { useGame, portals } from "@/game/useGame";
@@ -29,6 +31,8 @@ function Game({ levelId }: { levelId: LevelId }) {
   const level = getLevel(levelId);
   const { height } = useWindowDimensions();
   const compact = height < 550;
+  const insets=useSafeAreaInsets();
+  const controls=controlLayout(insets,compact);
   const progress = useProgress();
   const g = useGame(level.id, progress.complete);
   const { run, clock, openModal } = g;
@@ -85,7 +89,7 @@ function Game({ levelId }: { levelId: LevelId }) {
     </>
   );
   return (
-    <View style={s.root}>
+    <View style={[s.root,{paddingLeft:insets.left,paddingRight:insets.right,paddingTop:insets.top}]}>
       <View style={[s.hud, compact && { height: 47, paddingHorizontal: 18 }]}>
         <Pressable
           onPress={() => g.openModal("abandon")}
@@ -143,9 +147,32 @@ function Game({ levelId }: { levelId: LevelId }) {
       <View
         style={[
           s.main,
-          compact && { paddingHorizontal: 12, paddingTop: 0, gap: 12 },
+          compact && { paddingHorizontal: 12, paddingTop: 0, gap: 4 },
         ]}
       >
+        <View pointerEvents="none" style={s.sceneCaption} testID="gameplay-caption">
+          {preview ? (
+            <View pointerEvents="none" style={s.previewBanner} accessibilityLiveRegion="polite" testID="round-preview">
+              <Text style={s.previewCount}>{Math.ceil(run.previewRemaining)}</Text>
+              <View>
+                <Text style={s.previewTitle}>Look around.</Text>
+                <Text style={s.previewBody}>Nobody can catch you. Play starts at zero.</Text>
+              </View>
+            </View>
+          ) : <View pointerEvents="none" style={s.sceneNote}>
+            <Text style={s.sceneNoteText}>
+              {run.elapsed < run.eventUntil
+                ? run.event
+                : item
+                  ? `Hold Grab · ${ITEM_NAMES[item.kind]}`
+                  : portal
+                    ? `Keep walking ${portal.direction===1?"right":"left"} to change rooms`
+                    : run.area === "outside"
+                      ? "Walk right to enter. No door button needed."
+                      : "Tap a glowing item to walk over. Hold Grab to collect."}
+            </Text>
+          </View>}
+        </View>
         <View style={s.scene}>
           <World run={run} clock={clock} change={g.sceneChange} onWalk={g.walkTo} onPortal={g.goTo} />
           <Pressable style={s.questRibbon} onPress={() => g.openModal("pouch")} accessibilityLabel="Heist checklist. Open pouch for details.">{objectives}</Pressable>
@@ -171,27 +198,7 @@ function Game({ levelId }: { levelId: LevelId }) {
               </Text>
             </View>
           )}
-          {preview ? (
-            <View pointerEvents="none" style={s.previewBanner} accessibilityLiveRegion="polite" testID="round-preview">
-              <Text style={s.previewCount}>{Math.ceil(run.previewRemaining)}</Text>
-              <View>
-                <Text style={s.previewTitle}>Look around.</Text>
-                <Text style={s.previewBody}>Nobody can catch you. Play starts at zero.</Text>
-              </View>
-            </View>
-          ) : <View pointerEvents="none" style={s.sceneNote}>
-            <Text style={s.sceneNoteText}>
-              {run.elapsed < run.eventUntil
-                ? run.event
-                : item
-                  ? `Hold Grab · ${ITEM_NAMES[item.kind]}`
-                  : portal
-                    ? `Keep walking ${portal.direction===1?"right":"left"} to change rooms`
-                    : run.area === "outside"
-                      ? "Walk right to enter. No door button needed."
-                      : "Tap a glowing item to walk over. Hold Grab to collect."}
-            </Text>
-          </View>}
+
         </View>
 
       </View>
@@ -200,11 +207,11 @@ function Game({ levelId }: { levelId: LevelId }) {
         style={[
           s.controls,
           preview && {opacity:0.4},
-          compact && { height: 83, paddingHorizontal: 20, paddingVertical: 6 },
+          {height:controls.height,paddingHorizontal:controls.sidePadding,paddingTop:6,paddingBottom:controls.bottomPadding},
         ]}
       >
         <View style={s.move}>
-          <Stick onMove={g.direction} small={compact} />
+          <Stick onMove={g.direction} small={compact} enabled={run.status==="playing"&&!g.modal}/>
           {!compact && (
             <View>
               <Text style={s.controlLabel}>SOFT FOOTSTEPS</Text>
@@ -605,8 +612,8 @@ const s = StyleSheet.create({
   hudButton: { padding: 7 },
   main: {
     flex: 1,
-    flexDirection: "row",
-    gap: 22,
+    flexDirection: "column",
+    gap: 6,
     paddingHorizontal: 25,
     paddingTop: 3,
   },
@@ -641,9 +648,13 @@ const s = StyleSheet.create({
     color: C.ink,
     fontWeight: "700",
   },
+  sceneCaption: {
+    height: 44,
+    flexShrink: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   sceneNote: {
-    position: "absolute",
-    bottom: 10,
     alignSelf: "center",
     maxWidth: "90%",
     backgroundColor: "#f0eadcea",
@@ -652,14 +663,14 @@ const s = StyleSheet.create({
     borderRadius: 3,
   },
   previewBanner: {
-    position:"absolute", bottom:12, alignSelf:"center", maxWidth:"90%",
+    alignSelf:"center", maxWidth:"100%",
     flexDirection:"row", alignItems:"center", gap:14,
     backgroundColor:"#f0e5ceeF", borderWidth:2, borderColor:"#bda578",
-    paddingVertical:6, paddingHorizontal:18, borderRadius:4,
+    paddingVertical:2, paddingHorizontal:14, borderRadius:4,
   },
-  previewCount: {fontFamily:display,fontSize:44,color:C.ink,minWidth:33,textAlign:"center"},
-  previewTitle: {fontFamily:display,fontSize:23,color:C.ink},
-  previewBody: {fontFamily:sans,fontSize:14,color:"#536450"},
+  previewCount: {fontFamily:display,fontSize:32,lineHeight:36,color:C.ink,minWidth:25,textAlign:"center"},
+  previewTitle: {fontFamily:display,fontSize:18,lineHeight:20,color:C.ink},
+  previewBody: {fontFamily:sans,fontSize:13,lineHeight:16,color:"#536450"},
   sceneNoteText: {
     fontFamily: sans,
     color: "#445347",

@@ -1,65 +1,60 @@
-import React, { useMemo, useState } from "react";
-import { View, Text, Pressable, StyleSheet, PanResponder } from "react-native";
+import React, { useMemo, useState, useEffect } from "react";
+import { View, Text, Pressable, StyleSheet, Platform } from "react-native";
+import type { GestureResponderEvent, PointerEvent as NativePointerEvent } from "react-native";
+import { createStickController, RESTING_STICK } from "@/game/touchControls";
+import type { StickTouch } from "@/game/touchControls";
 import { Icon } from "./Icons";
 import { C, sans } from "./theme";
-export function Stick({
-  onMove,
-  small = false,
-}: {
-  onMove: (x: number, y: number) => void;
-  small?: boolean;
+export function Stick({onMove,small=false,enabled=true}:{
+  onMove:(x:number,y:number)=>void;small?:boolean;enabled?:boolean;
 }) {
-  const size = small ? 68 : 87;
-  const [knob, setKnob] = useState({ x: 0, y: 0 });
-  const responder = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: () => true,
-        onPanResponderGrant: (e) => {
-          const x = (e.nativeEvent.locationX - size / 2) / (size / 3),
-            y = (e.nativeEvent.locationY - size / 2) / (size / 3),
-            m = Math.max(1, Math.hypot(x, y));
-          setKnob({ x: (x / m) * 16, y: (y / m) * 16 });
-          onMove(x / m, y / m);
-        },
-        onPanResponderMove: (e) => {
-          const x = (e.nativeEvent.locationX - size / 2) / (size / 3),
-            y = (e.nativeEvent.locationY - size / 2) / (size / 3),
-            m = Math.max(1, Math.hypot(x, y));
-          setKnob({ x: (x / m) * 16, y: (y / m) * 16 });
-          onMove(x / m, y / m);
-        },
-        onPanResponderRelease: () => {
-          setKnob({ x: 0, y: 0 });
-          onMove(0, 0);
-        },
-        onPanResponderTerminate: () => {
-          setKnob({ x: 0, y: 0 });
-          onMove(0, 0);
-        },
-      }),
-    [onMove, size],
-  );
-  return (
-    <View
-      style={[s.stick, { width: size, height: size, borderRadius: size / 2 }]}
-      {...responder.panHandlers}
-      accessibilityLabel="Movement joystick"
-      testID="joystick"
-    >
-      <Text style={[s.arrow, { top: 3 }]}>⌃</Text>
-      <Text style={[s.arrow, { bottom: 2, transform: [{ rotate: "180deg" }] }]}>
-        ⌃
-      </Text>
-      <View
-        style={[
-          s.knob,
-          { transform: [{ translateX: knob.x }, { translateY: knob.y }] },
-        ]}
-      />
+  const size=small?96:112,plate=size-16;
+  const [position,setPosition]=useState(RESTING_STICK);
+  const controller=useMemo(()=>createStickController(size,state=>{
+    setPosition(state);
+    onMove(state.x,state.y);
+  }),[size,onMove]);
+  useEffect(()=>{
+    if(!enabled)controller.cancel();
+    return ()=>controller.cancel();
+  },[controller,enabled]);
+  const nativeHandlers={
+    onTouchStart:(event:GestureResponderEvent)=>{if(enabled)controller.begin(event.nativeEvent);},
+    onTouchMove:(event:GestureResponderEvent)=>{if(enabled)controller.move(event.nativeEvent.touches);},
+    onTouchEnd:(event:GestureResponderEvent)=>controller.end(event.nativeEvent.changedTouches,event.nativeEvent.touches),
+    onTouchCancel:()=>controller.cancel(),
+  };
+  const pointerTouch=(event:NativePointerEvent):StickTouch=>{
+    const p=event.nativeEvent;
+    return {identifier:p.pointerId,pageX:p.pageX,pageY:p.pageY,locationX:p.offsetX,locationY:p.offsetY};
+  };
+  const webHandlers={
+    onPointerDown:(event:NativePointerEvent)=>{
+      if(!enabled||event.nativeEvent.pointerType==="mouse"&&event.nativeEvent.button!==0)return;
+      if(controller.begin(pointerTouch(event))){
+        // react-native-web forwards this handler to a DOM element.
+        const element=(event as unknown as {currentTarget:HTMLElement}).currentTarget;
+        element.setPointerCapture(event.nativeEvent.pointerId);
+      }
+    },
+    onPointerMove:(event:NativePointerEvent)=>{if(enabled)controller.move([pointerTouch(event)]);},
+    onPointerUp:(event:NativePointerEvent)=>controller.release(event.nativeEvent.pointerId),
+    onPointerCancel:(event:NativePointerEvent)=>controller.release(event.nativeEvent.pointerId),
+    onLostPointerCapture:(event:NativePointerEvent)=>controller.release(event.nativeEvent.pointerId),
+  };
+  const webStyle=Platform.OS==="web"?{touchAction:"none" as const,userSelect:"none" as const}:{};
+  return <View
+    style={[{width:size,height:size,alignItems:"center",justifyContent:"center"},webStyle]}
+    {...(Platform.OS==="web"?webHandlers:nativeHandlers)}
+    accessibilityLabel="Movement joystick. Drag to move, release to stop."
+    testID="joystick"
+  >
+    <View pointerEvents="none" style={[s.stick,{width:plate,height:plate,borderRadius:plate/2}]}>
+      <Text style={[s.arrow,{top:3}]}>⌃</Text>
+      <Text style={[s.arrow,{bottom:2,transform:[{rotate:"180deg"}]}]}>⌃</Text>
+      <View style={[s.knob,{transform:[{translateX:position.knobX},{translateY:position.knobY}]}]}/>
     </View>
-  );
+  </View>;
 }
 export function Action({
   name,

@@ -43,7 +43,7 @@ export default function Layout() {
         }}
       >
         <Stack.Screen name="index" />
-        <Stack.Screen name="game" />
+        <Stack.Screen name="game" options={{gestureEnabled:false,fullScreenGestureEnabled:false}} />
       </Stack>
     </ProgressProvider>
   );
